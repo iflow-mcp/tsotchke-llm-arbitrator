@@ -79,7 +79,6 @@ class LlmArbitratorServer {
       {
         name: serverConfig.name,
         version: serverConfig.version,
-        logLevel: serverConfig.logLevel,
       },
       {
         capabilities: {
@@ -507,10 +506,15 @@ class LlmArbitratorServer {
 
   async run() {
     try {
-      log('info', `Connecting to LM Studio at ${providersConfig.lmStudio.endpoint}`);
-      
-      // Test connection to LM Studio
-      await this.lmStudioClient.testConnection();
+      // Test connection to LM Studio (but don't fail if it's not available)
+      try {
+        log('info', `Connecting to LM Studio at ${providersConfig.lmStudio.endpoint}`);
+        await this.lmStudioClient.testConnection();
+        log('info', 'Successfully connected to LM Studio');
+      } catch (connectionError) {
+        log('warn', `Could not connect to LM Studio (continuing anyway): ${connectionError}`);
+        log('warn', 'MCP server will start but tools that require LM Studio will fail');
+      }
       
       // Start the server
       log('info', 'Starting MCP server with stdio transport');
